@@ -40,6 +40,8 @@ button {
   border: 0;
   background: none;
   padding: 0;
+}
+button, a.primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -49,7 +51,7 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 button:disabled { cursor: default; }
-button:focus-visible, input:focus-visible {
+button:focus-visible, input:focus-visible, a.primary:focus-visible {
   outline: 3px solid #1475c6;
   outline-offset: 4px;
 }
@@ -129,12 +131,12 @@ h1 {
   z-index: -1;
   -webkit-text-stroke: .138em var(--ink);
 }
-nav button, .panel, dialog {
+nav button, .about-button, .panel, dialog {
   border: var(--stroke);
   background: var(--paper);
   box-shadow: inset 0 4px white, inset 0 -6px #f5e6ca, 0 5px 0 var(--ink), 0 11px 0 #42769e1c;
 }
-nav button {
+nav button, .about-button {
   height: 50px;
   border-radius: 28px;
   padding: 0 21px;
@@ -146,6 +148,15 @@ nav button {
 nav button svg { width: 24px; height: 24px; }
 .round { width: 50px; padding: 0; }
 .sound:not(.muted) .quiet, .sound.muted .waves { display: none; }
+.about-button {
+  position: absolute;
+  right: 4%;
+  bottom: clamp(13px, var(--grass) / 2 - 22px, 32px);
+  height: 44px;
+  padding: 0 16px;
+  gap: 7px;
+  font-size: 1.06rem;
+}
 
 /* Game panel */
 main {
@@ -253,12 +264,12 @@ input.extra-long { font-size: 1rem; }
 .error { margin-top: 17px; font-size: 1rem; color: #ad3022; }
 .error:not([hidden]) + .primary { margin-top: 15px; }
 @media (hover: hover) {
-  .primary:hover:enabled, nav button:hover, .stepper button:hover:enabled {
+  .primary:hover:not(:disabled), nav button:hover, .about-button:hover, .stepper button:hover:enabled {
     transform: translateY(-2px);
     filter: brightness(1.04);
   }
 }
-.primary:active:enabled, .stepper button:active:enabled, nav button:active {
+.primary:active:not(:disabled), .stepper button:active:enabled, nav button:active, .about-button:active {
   transform: translateY(3px);
   box-shadow: inset 0 2px #22304a1c, 0 1px var(--ink);
 }
@@ -494,6 +505,10 @@ dialog::backdrop { background: #1c375c66; }
 dialog .close { position: absolute; right: 12px; top: 12px; width: 42px; height: 42px; }
 dialog h2 { margin-bottom: 19px; }
 dialog p, dialog ol { font-size: 1.04rem; line-height: 1.45; }
+#about { max-width: 380px; }
+#about img { margin: 0 auto 10px; }
+#about h2 { margin-bottom: 10px; }
+#about a { color: inherit; text-decoration: none; font-size: 1.35rem; min-height: 54px; }
 #instructions p, #instructions ol { text-align: left; }
 #instructions ol { padding-left: 1.3em; margin-bottom: 0; }
 #instructions li + li { margin-top: .58em; }
@@ -535,9 +550,12 @@ th { font-weight: 900; }
   .scene {
     --space: 410px;
     --header: 64px;
-    --stage: max(318px, 100svh - var(--space));
+    --footer: 52px;
+    --stage: max(318px, 100svh - var(--space) - var(--footer));
     min-height: 100svh;
+    padding-bottom: var(--footer);
   }
+  .about-button { height: 38px; bottom: 12px; padding: 0 13px; font-size: 1rem; }
   .scene:has(#round:not([hidden])) { --space: 446px; }
   .scene:has(#play:not([hidden]) .floor-range:not([hidden])) { --space: 476px; }
   .scene:has(#guess:not([hidden])) { --space: 490px; }
@@ -980,7 +998,21 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
         </div>
       </section>
     </main>
+    <button class="about-button" type="button" aria-haspopup="dialog" aria-controls="about">
+      <svg viewBox="0 0 26 26" aria-hidden="true" stroke="currentColor" stroke-width="2.5" fill="none">
+        <circle cx="13" cy="13" r="10.5"/>
+        <path d="M13 12v6M13 8v.2" stroke-linecap="round" stroke-width="3"/>
+      </svg>
+      About
+    </button>
   </div>
+  <dialog id="about" aria-labelledby="about-title">
+    <button class="close" aria-label="Close About" type="button"><svg aria-hidden="true"><use href="#close"/></svg></button>
+    <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA5NiAxMTAiIGZpbGw9Im5vbmUiPgogPHBhdGggZmlsbD0iI2ZmZmVmNiIgZD0iTTQ4IDEwNkMyMSAxMDYgNSA4OSA1IDY1QzUgNDAgMjMgNCA0OCA0UzkxIDQwIDkxIDY1QzkxIDg5IDc1IDEwNiA0OCAxMDYiLz4KIDxwYXRoIGZpbGw9IiNmZmVkYzciIGQ9Ik0yMSAyM1ExMCA0NiAxNSA2NEMyMyAxMDEgNzggMTAwIDkwIDYzQzk0IDg5IDcyIDEwNiA0OCAxMDZDMjEgMTA2IDUgODkgNSA2NVE1IDQyIDIxIDIzIi8+CiA8cGF0aCBmaWxsPSIjZmJkNGE0IiBkPSJNMTIgODZRNjIgMTE2IDg4IDc3UTc4IDEwNyA0OCAxMDZRMjQgMTA1IDEyIDg2Ii8+CiA8cGF0aCBmaWxsPSIjZmZmIiBkPSJNNTUgMTVDNjMgMTMgNzYgMzAgNzMgMzdDNjcgNDQgNDcgMjAgNTUgMTUiLz4KIDxnIGZpbGw9IiNmZjlhOGIiPjxlbGxpcHNlIGN4PSIyMSIgY3k9IjY4IiByeD0iOC4yIiByeT0iNSIvPjxlbGxpcHNlIGN4PSI3NCIgY3k9IjY4IiByeD0iOC4yIiByeT0iNSIvPjwvZz4KIDxnIGZpbGw9IiMyMzMwNDYiPjxlbGxpcHNlIGN4PSIzMCIgY3k9IjU3IiByeD0iNSIgcnk9IjcuNCIvPjxlbGxpcHNlIGN4PSI2NiIgY3k9IjU3IiByeD0iNSIgcnk9IjcuNCIvPjwvZz4KIDxnIGZpbGw9IndoaXRlIj48Y2lyY2xlIGN4PSIzMSIgY3k9IjU0IiByPSIxLjciLz48Y2lyY2xlIGN4PSI2NyIgY3k9IjU0IiByPSIxLjciLz48L2c+CiA8cGF0aCBmaWxsPSIjMjUzMDQ2IiBzdHJva2U9IiMyNTMwNDYiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgZD0iTTQwIDY1UTQ4IDY3IDU2IDY1QzU0IDc5IDQyIDc5IDQwIDY1WiIvPgogPHBhdGggZmlsbD0iI2ZmOGE3OCIgZD0iTTQzIDcxUTQ4IDY4IDUzIDcxUTQ4IDc4IDQzIDcxIi8+CiA8cGF0aCBzdHJva2U9IiMyMzMwNDYiIHN0cm9rZS13aWR0aD0iNSIgZD0iTTQ4IDEwNkMyMSAxMDYgNSA4OSA1IDY1QzUgNDAgMjMgNCA0OCA0UzkxIDQwIDkxIDY1QzkxIDg5IDc1IDEwNiA0OCAxMDZaIi8+Cjwvc3ZnPgo=" width="64" height="74" alt="">
+    <h2 id="about-title">About</h2>
+    <p>Vibe coded by <strong>Mark Imbing</strong></p>
+    <a class="primary" href="https://home-page-pearl-iota.vercel.app/">More stuff I made</a>
+  </dialog>
   <dialog id="instructions" aria-labelledby="instructions-title">
     <button class="close" aria-label="Close instructions" type="button"><svg aria-hidden="true"><use href="#close"/></svg></button>
     <h2 id="instructions-title">How to play</h2>
@@ -1389,6 +1421,7 @@ $("#result button").addEventListener("click", reset);
 $("#restart").addEventListener("click", () => $("#confirm").showModal());
 $("#reset").addEventListener("click", reset);
 $(".help").addEventListener("click", () => $("#instructions").showModal());
+$(".about-button").addEventListener("click", () => $("#about").showModal());
 
 $("#history").addEventListener("click", () => {
   const table = $("#log tbody");
